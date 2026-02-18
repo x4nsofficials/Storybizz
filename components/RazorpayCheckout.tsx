@@ -33,6 +33,7 @@ interface RazorpayCheckoutProps {
   customerName?: string;
   customerEmail?: string;
   customerPhone?: string;
+  companyName?: string;
   /** Your Supabase Edge Function URL base, e.g. https://ineglvuscaomgvfyplqc.supabase.co/functions/v1 */
   edgeFunctionUrl?: string;
   onSuccess?: (response: RazorpaySuccessResponse) => void;
@@ -135,6 +136,7 @@ export default function RazorpayCheckout({
   customerName = "",
   customerEmail = "",
   customerPhone = "",
+  companyName = "",
   edgeFunctionUrl = DEFAULT_EDGE_URL,
   onSuccess,
   onFailure,
@@ -170,6 +172,7 @@ export default function RazorpayCheckout({
           customer_name: customerName,
           customer_email: customerEmail,
           customer_phone: customerPhone,
+          company_name: companyName,
           ...utmParams,
         }),
       });
@@ -237,7 +240,7 @@ export default function RazorpayCheckout({
       });
       setLoading(false);
     }
-  }, [productKey, customerName, customerEmail, customerPhone, edgeFunctionUrl, onSuccess, onFailure, product]);
+  }, [productKey, customerName, customerEmail, customerPhone, companyName, edgeFunctionUrl, onSuccess, onFailure, product]);
 
   return (
     <div className={className}>

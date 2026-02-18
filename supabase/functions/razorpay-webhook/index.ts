@@ -126,6 +126,7 @@ async function handlePaymentCaptured(
         customer_name: notes.customer_name || rpOrder?.customer_name,
         customer_email: notes.customer_email || rpOrder?.customer_email,
         customer_phone: notes.customer_phone || rpOrder?.customer_phone,
+        company_name: notes.company_name || rpOrder?.company_name,
         product_name: notes.product_name || rpOrder?.product_name,
         utm_source: notes.utm_source,
         utm_campaign: notes.utm_campaign,
@@ -168,7 +169,7 @@ async function handlePaymentCaptured(
   await supabase.from("notifications").insert({
     type: "payment_received",
     title: `Payment received: ₹${(payment.amount / 100).toLocaleString("en-IN")}`,
-    message: `${notes.customer_name || "Customer"} purchased ${notes.product_name || "a product"} via ${payment.method}. Razorpay ID: ${payment.id}`,
+    message: `${notes.customer_name || "Customer"}${notes.company_name ? ` (${notes.company_name})` : ""} purchased ${notes.product_name || "a product"} via ${payment.method}. Razorpay ID: ${payment.id}`,
     status: "unread",
     metadata: {
       razorpay_payment_id: payment.id,
@@ -245,6 +246,7 @@ async function handlePaymentFailed(
     customer_name: notes.customer_name || rpOrder?.customer_name,
     customer_email: notes.customer_email || rpOrder?.customer_email,
     customer_phone: notes.customer_phone || rpOrder?.customer_phone,
+    company_name: notes.company_name || rpOrder?.company_name,
     product_key: notes.product_key || rpOrder?.product_key || "unknown",
     product_name: notes.product_name || rpOrder?.product_name || "Unknown",
     amount_paise: payment.amount,
