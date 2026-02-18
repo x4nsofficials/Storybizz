@@ -111,41 +111,41 @@ async function handlePaymentCaptured(
     .single();
 
   // 2. Insert into existing orders table
+  //    Schema: client_id (uuid FK), product_id (uuid FK), amount, status (order_status enum),
+  //    payment_method, payment_reference, razorpay_order_id, offer_type, internal_notes
   const { data: order, error: orderError } = await supabase
     .from("orders")
     .insert({
-      client_name: notes.customer_name || rpOrder?.customer_name || null,
-      client_email: notes.customer_email || rpOrder?.customer_email || null,
-      client_phone: notes.customer_phone || rpOrder?.customer_phone || null,
-      product_key: notes.product_key || rpOrder?.product_key,
-      product_name: notes.product_name || rpOrder?.product_name,
       amount: payment.amount / 100, // Convert paise to rupees
-      currency: payment.currency || "INR",
-      status: "paid",
+      status: "payment_received" as any,
       payment_method: payment.method,
+      payment_reference: payment.id,
       razorpay_order_id: orderId,
-      razorpay_payment_id: payment.id,
-      utm_source: notes.utm_source || null,
-      utm_campaign: notes.utm_campaign || null,
-      metadata: {
+      offer_type: notes.product_key || rpOrder?.product_key || null,
+      internal_notes: JSON.stringify({
+        customer_name: notes.customer_name || rpOrder?.customer_name,
+        customer_email: notes.customer_email || rpOrder?.customer_email,
+        customer_phone: notes.customer_phone || rpOrder?.customer_phone,
+        product_name: notes.product_name || rpOrder?.product_name,
+        utm_source: notes.utm_source,
+        utm_campaign: notes.utm_campaign,
         razorpay_fee: payment.fee,
         razorpay_tax: payment.tax,
         captured_at: payment.captured_at,
-      },
+      }),
     })
     .select()
     .single();
 
   if (orderError) {
     console.error("Error inserting order:", orderError);
-    // Try a minimal insert with fewer columns in case schema differs
+    // Try a minimal insert with only columns guaranteed to exist
     const { data: minOrder } = await supabase
       .from("orders")
       .insert({
-        status: "paid",
-        razorpay_order_id: orderId,
-        razorpay_payment_id: payment.id,
         amount: payment.amount / 100,
+        payment_reference: payment.id,
+        razorpay_order_id: orderId,
       })
       .select()
       .single();
@@ -292,8 +292,8 @@ async function handleRefundCreated(
   // 2. Update existing orders table
   await supabase
     .from("orders")
-    .update({ status: "refunded" })
-    .eq("razorpay_payment_id", paymentId);
+    .update({ status: "refunded" as any })
+    .eq("payment_reference", paymentId);
 
   // 3. Notify ops team
   await supabase.from("notifications").insert({
