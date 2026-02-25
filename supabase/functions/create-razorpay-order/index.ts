@@ -18,6 +18,9 @@ const PRODUCTS: Record<string, { name: string; amount: number }> = {
   spotlight_ignite:  { name: "Spotlight Ignite",           amount: 30000000 },
   spotlight_amplify: { name: "Spotlight Amplify",          amount: 50000000 },
   spotlight_dominate:{ name: "Spotlight Dominate",         amount: 100000000 },
+  her_story_starter:   { name: "Starter Recognition — Her Story Spotlight",      amount: 176900 },
+  her_story_rising:    { name: "Rising Women Kickstart — Her Story Spotlight",   amount: 306700 },
+  her_story_authority: { name: "Authority Feature — Her Story Spotlight",        amount: 412900 },
 };
 
 const corsHeaders = {
